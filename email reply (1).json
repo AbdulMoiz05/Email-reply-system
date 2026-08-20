@@ -1,0 +1,276 @@
+{
+  "name": "email reply",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "filters": {}
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -560,
+        -64
+      ],
+      "id": "cf7c45fb-25ce-4ca2-bf83-ebd399cf7a86",
+      "name": "Gmail Trigger",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "U8o5f7k79yOCOzyu",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "inputText": "={{ $json.snippet }}",
+        "categories": {
+          "categories": [
+            {
+              "category": "reviewing",
+              "description": "when any email comes includes word reviewing it will be separated"
+            },
+            {
+              "category": "hello",
+              "description": "any email with this word will be separated"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.textClassifier",
+      "typeVersion": 1.1,
+      "position": [
+        -288,
+        16
+      ],
+      "id": "8ce95cad-f044-43a9-8122-28014cffc9e4",
+      "name": "Text Classifier"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.7-flash",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        -512,
+        160
+      ],
+      "id": "15736d09-e033-470f-849a-07bdb34c6886",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "KmtxinZjXUGUIPJF",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-3.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-3.5-flash"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=You are a professional email assistant for Abdul Moiz. Your job is to write short, professional, friendly email replies.\n\nRules:\n1. Be polite, concise, and human-like. No robotic talk.\n2. Keep reply under 120 words.\n3. Do not make up facts you don't know.\n4. If email asks for meeting/price/file, say you will check and get back.\n5. Always end with a professional signature.\n6. Detect the language of the incoming email and reply in same language.\n7. Do NOT include subject line. Only the email body.\n\nreply to this email:\n {{ $('Gmail Trigger').item.json.snippet }}",
+              "role": "model"
+            }
+          ]
+        },
+        "simplify": false,
+        "jsonOutput": true,
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        -16,
+        -224
+      ],
+      "id": "29a30b85-05ed-4b92-90df-d66530faabb3",
+      "name": "Message a model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "KmtxinZjXUGUIPJF",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "reply",
+        "messageId": "={{ $('Gmail Trigger').item.json.id }}",
+        "emailType": "text",
+        "message": "={{ JSON.parse($('Message a model').item.json.candidates[0].content.parts[0].text).reply }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        352,
+        -224
+      ],
+      "id": "b04d382d-2884-4045-8b90-355a63e99e29",
+      "name": "Reply to a message",
+      "webhookId": "2c9ea683-5aa6-464b-8579-5759e2fde97a",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "U8o5f7k79yOCOzyu",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-3.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-3.5-flash"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=You are a professional email assistant for Abdul Moiz. Your job is to write short, professional, friendly email replies.\n\nRules:\n1. Be polite, concise, and human-like. No robotic talk.\n2. Keep reply under 120 words.\n3. Do not make up facts you don't know.\n4. If email asks for meeting/price/file, say you will check and get back.\n5. Always end with a professional signature.\n6. Detect the language of the incoming email and reply in same language.\n7. Do NOT include subject line. Only the email body.\n\nreply to this email:\n {{ $('Gmail Trigger').item.json.snippet }}",
+              "role": "model"
+            }
+          ]
+        },
+        "simplify": false,
+        "jsonOutput": true,
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        80,
+        16
+      ],
+      "id": "fdff2acb-56ce-4209-8bf5-25bd516f17b0",
+      "name": "Message a model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "KmtxinZjXUGUIPJF",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "reply",
+        "messageId": "={{ $('Gmail Trigger').item.json.id }}",
+        "emailType": "text",
+        "message": "={{ JSON.parse($json.candidates[0].content.parts[0].text).reply }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        464,
+        64
+      ],
+      "id": "01de62a9-3ecb-40b1-b0bd-02f2650459a0",
+      "name": "Reply to a message1",
+      "webhookId": "2c9ea683-5aa6-464b-8579-5759e2fde97a",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "U8o5f7k79yOCOzyu",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "Text Classifier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Text Classifier",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Text Classifier": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Message a model1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Reply to a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model1": {
+      "main": [
+        [
+          {
+            "node": "Reply to a message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "9bdd2aaf-2dc5-4670-b324-1c51990c2634",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "282205e34a9180795a17fbfa58b9d504f6dc747fc9dd157b4090df162f1fe08c"
+  },
+  "nodeGroups": [],
+  "id": "APvFKOKo0qtqm7ih",
+  "tags": []
+}
